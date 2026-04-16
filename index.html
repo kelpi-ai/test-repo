@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>5-Step Wizard</title>
+  <script src="https://browser.sentry-cdn.com/8.48.0/bundle.min.js" crossorigin="anonymous"></script>
+  <script>
+    Sentry.init({
+      dsn: "https://03e2494979691e2885095db47bb59bff@o4510508368068608.ingest.us.sentry.io/4511228488843264",
+      tracesSampleRate: 1.0,
+    });
+  </script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f5f5f5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .wizard {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.1);
+      padding: 40px;
+      width: 480px;
+      max-width: 95vw;
+    }
+    .progress {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 32px;
+    }
+    .progress-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #e0e0e0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 600;
+      color: #999;
+      transition: all 0.3s;
+    }
+    .progress-dot.active {
+      background: #3b82f6;
+      color: white;
+    }
+    .progress-dot.done {
+      background: #22c55e;
+      color: white;
+    }
+    .step { display: none; }
+    .step.active { display: block; }
+    h2 { margin-bottom: 8px; font-size: 22px; }
+    p.desc { color: #666; margin-bottom: 24px; font-size: 14px; }
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: #333;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 15px;
+      margin-bottom: 16px;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+    }
+    .buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 24px;
+    }
+    button {
+      padding: 10px 24px;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-back {
+      background: #e5e7eb;
+      color: #333;
+    }
+    .btn-back:hover { background: #d1d5db; }
+    .btn-next {
+      background: #3b82f6;
+      color: white;
+      margin-left: auto;
+    }
+    .btn-next:hover { background: #2563eb; }
+    .error-box {
+      display: none;
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      border-radius: 8px;
+      padding: 16px;
+      margin-top: 16px;
+      color: #dc2626;
+      font-size: 14px;
+    }
+    .error-box strong { display: block; margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+  <div class="wizard">
+    <div class="progress">
+      <div class="progress-dot active" id="dot-1">1</div>
+      <div class="progress-dot" id="dot-2">2</div>
+      <div class="progress-dot" id="dot-3">3</div>
+      <div class="progress-dot" id="dot-4">4</div>
+      <div class="progress-dot" id="dot-5">5</div>
+    </div>
+
+    <!-- Step 1 -->
+    <div class="step active" id="step-1">
+      <h2>Your Name</h2>
+      <p class="desc">Let's start with the basics.</p>
+      <label for="name">Full Name</label>
+      <input type="text" id="name" placeholder="John Doe">
+      <div class="buttons">
+        <button class="btn-next" onclick="goTo(2)">Next</button>
+      </div>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="step" id="step-2">
+      <h2>Contact Info</h2>
+      <p class="desc">How can we reach you?</p>
+      <label for="email">Email Address</label>
+      <input type="email" id="email" placeholder="john@example.com">
+      <div class="buttons">
+        <button class="btn-back" onclick="goTo(1)">Back</button>
+        <button class="btn-next" onclick="goTo(3)">Next</button>
+      </div>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="step" id="step-3">
+      <h2>Preferences</h2>
+      <p class="desc">Tell us what you like.</p>
+      <label for="color">Favorite Color</label>
+      <select id="color">
+        <option value="">Select one...</option>
+        <option value="red">Red</option>
+        <option value="blue">Blue</option>
+        <option value="green">Green</option>
+        <option value="purple">Purple</option>
+      </select>
+      <div class="buttons">
+        <button class="btn-back" onclick="goTo(2)">Back</button>
+        <button class="btn-next" onclick="goTo(4)">Next</button>
+      </div>
+    </div>
+
+    <!-- Step 4 -->
+    <div class="step" id="step-4">
+      <h2>Payment Details</h2>
+      <p class="desc">Almost there! Enter your payment info.</p>
+      <label for="card">Card Number</label>
+      <input type="text" id="card" placeholder="4242 4242 4242 4242">
+      <div class="buttons">
+        <button class="btn-back" onclick="goTo(3)">Back</button>
+        <button class="btn-next" onclick="goTo(5)">Next</button>
+      </div>
+      <div class="error-box" id="error-box">
+        <strong>Error: Payment Processing Failed</strong>
+        <span id="error-message"></span>
+      </div>
+    </div>
+
+    <!-- Step 5 (unreachable) -->
+    <div class="step" id="step-5">
+      <h2>All Done!</h2>
+      <p class="desc">Your application has been submitted successfully.</p>
+      <div style="text-align:center; font-size: 48px; margin: 24px 0;">&#10003;</div>
+      <div class="buttons">
+        <button class="btn-next" onclick="location.reload()">Start Over</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentStep = 1;
+
+    function goTo(step) {
+      Sentry.addBreadcrumb({
+        category: 'wizard',
+        message: `Navigating from step ${currentStep} to step ${step}`,
+        level: 'info',
+      });
+
+      // Step 4 -> Step 5 triggers the error
+      if (currentStep === 4 && step === 5) {
+        triggerError();
+        return;
+      }
+
+      document.getElementById(`step-${currentStep}`).classList.remove('active');
+      document.getElementById(`step-${step}`).classList.add('active');
+
+      // Update progress dots
+      for (let i = 1; i <= 5; i++) {
+        const dot = document.getElementById(`dot-${i}`);
+        dot.classList.remove('active', 'done');
+        if (i < step) dot.classList.add('done');
+        if (i === step) dot.classList.add('active');
+      }
+
+      currentStep = step;
+    }
+
+    function triggerError() {
+      const errorBox = document.getElementById('error-box');
+      const errorMessage = document.getElementById('error-message');
+
+      errorBox.style.display = 'block';
+      errorMessage.textContent =
+        'Unable to process payment. The server returned an unexpected response (500 Internal Server Error). ' +
+        'Please try again later or contact support.';
+
+      Sentry.captureException(
+        new Error('PaymentProcessingError: upstream payment gateway returned status 500'),
+        {
+          extra: {
+            step: currentStep,
+            name: document.getElementById('name').value,
+            email: document.getElementById('email').value,
+            color: document.getElementById('color').value,
+          },
+        }
+      );
+    }
+  </script>
+</body>
+</html>
