@@ -205,12 +205,6 @@
         level: 'info',
       });
 
-      // Step 4 -> Step 5 triggers the error
-      if (currentStep === 4 && step === 5) {
-        triggerError();
-        return;
-      }
-
       document.getElementById(`step-${currentStep}`).classList.remove('active');
       document.getElementById(`step-${step}`).classList.add('active');
 
